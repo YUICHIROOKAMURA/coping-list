@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>コーピングリスト</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: #f3f4f6;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .btn-small {
+            width: auto;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .strategy-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .strategy-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .strategy-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .strategy-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .strategy-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            padding: 6px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.2s;
+            color: #6b7280;
+        }
+
+        .icon-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .icon-btn.delete:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tag-relaxation { background: #dbeafe; color: #1e40af; }
+        .tag-distraction { background: #d1fae5; color: #065f46; }
+        .tag-cognitive { background: #e9d5ff; color: #6b21a8; }
+        .tag-social { background: #fce7f3; color: #9f1239; }
+        .tag-physical { background: #fed7aa; color: #9a3412; }
+        .tag-problem-solving { background: #fef3c7; color: #92400e; }
+        .tag-situation { background: #f3f4f6; color: #374151; }
+        .tag-usage { background: #fef3c7; color: #92400e; }
+        .tag-rating { background: #fef3c7; color: #92400e; }
+
+        .strategy-description {
+            color: #4b5563;
+            font-size: 14px;
+            margin-bottom: 16px;
+            white-space: pre-wrap;
+        }
+
+        .rating-section {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 16px;
+        }
+
+        .rating-label {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .rating-buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .rating-btn {
+            padding: 10px 8px;
+            border: 1px solid #d1d5db;
+            background: white;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .rating-btn:hover {
+            background: #eff6ff;
+            border-color: #3b82f6;
+        }
+
+        .empty-state {
+            background: white;
+            border-radius: 12px;
+            padding: 48px 24px;
+            text-align: center;
+            color: #6b7280;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .empty-state p {
+            margin-bottom: 8px;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 24px;
+        }
+
+        .info-box h3 {
+            color: #1e40af;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-box li {
+            color: #374151;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .info-box .evidence {
+            color: #6b7280;
+            font-size: 11px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .form-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .rating-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ヘッダー -->
+        <div class="header">
+            <h1>コーピングリスト</h1>
+            <p class="subtitle">あなたに合ったストレス対処法を記録・管理しましょう</p>
+
+            <!-- フィルター -->
+            <div class="filters">
+                <input type="text" id="searchInput" placeholder="🔍 検索...">
+                <select id="categoryFilter">
+                    <option value="all">すべてのカテゴリ</option>
+                    <option value="relaxation">リラクゼーション</option>
+                    <option value="distraction">気分転換</option>
+                    <option value="cognitive">認知的対処</option>
+                    <option value="social">ソーシャルサポート</option>
+                    <option value="physical">身体活動</option>
+                    <option value="problem-solving">問題解決</option>
+                </select>
+                <select id="situationFilter">
+                    <option value="all">すべての場面</option>
+                    <option value="職場でのストレス">職場でのストレス</option>
+                    <option value="対人関係の悩み">対人関係の悩み</option>
+                    <option value="不安・緊張">不安・緊張</option>
+                    <option value="気分の落ち込み">気分の落ち込み</option>
+                    <option value="集中できない">集中できない</option>
+                    <option value="疲労・倦怠感">疲労・倦怠感</option>
+                    <option value="その他">その他</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary" id="addButton">
+                ➕ 新しいコーピング方法を追加
+            </button>
+        </div>
+
+        <!-- 追加/編集フォーム -->
+        <div class="form-section" id="formSection">
+            <h2 style="font-size: 20px; margin-bottom: 20px; color: #1f2937;" id="formTitle">新しいコーピング方法</h2>
+            <form id="copingForm">
+                <div class="form-group">
+                    <label for="nameInput">方法名 *</label>
+                    <input type="text" id="nameInput" required placeholder="例: 深呼吸、散歩、音楽を聴く">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label for="categoryInput">カテゴリ *</label>
+                        <select id="categoryInput" required>
+                            <option value="relaxation">リラクゼーション</option>
+                            <option value="distraction">気分転換</option>
+                            <option value="cognitive">認知的対処</option>
+                            <option value="social">ソーシャルサポート</option>
+                            <option value="physical">身体活動</option>
+                            <option value="problem-solving">問題解決</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="situationInput">適した場面</label>
+                        <select id="situationInput">
+                            <option value="">選択してください</option>
+                            <option value="職場でのストレス">職場でのストレス</option>
+                            <option value="対人関係の悩み">対人関係の悩み</option>
+                            <option value="不安・緊張">不安・緊張</option>
+                            <option value="気分の落ち込み">気分の落ち込み</option>
+                            <option value="集中できない">集中できない</option>
+                            <option value="疲労・倦怠感">疲労・倦怠感</option>
+                            <option value="その他">その他</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="descriptionInput">具体的な方法・手順</label>
+                    <textarea id="descriptionInput" placeholder="どのように実践するか、具体的に記入しましょう"></textarea>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-primary">
+                        ✓ <span id="submitButtonText">追加</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="cancelButton">
+                        ✕ キャンセル
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- コーピングリスト -->
+        <div class="strategy-list" id="strategyList"></div>
+
+        <!-- 使い方ガイド -->
+        <div class="info-box">
+            <h3>💡 コーピングリストの使い方</h3>
+            <ul>
+                <li>• 様々な種類の対処法を登録しておくと、状況に応じて選択できます</li>
+                <li>• 実際に試した後、効果を記録することで自分に合った方法がわかります</li>
+                <li>• 定期的に見直して、新しい対処法を追加していきましょう</li>
+            </ul>
+            <p class="evidence">
+                エビデンス: コーピングレパートリーの多様性は、ストレス対処能力の向上と関連しています(Cheng et al., 2014)
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // データ管理
+        let strategies = [];
+        let editingId = null;
+
+        // カテゴリ情報
+        const categories = {
+            'relaxation': 'リラクゼーション',
+            'distraction': '気分転換',
+            'cognitive': '認知的対処',
+            'social': 'ソーシャルサポート',
+            'physical': '身体活動',
+            'problem-solving': '問題解決'
+        };
+
+        // 初期化
+        function init() {
+            loadData();
+            renderStrategies();
+            setupEventListeners();
+        }
+
+        // データ読み込み
+        function loadData() {
+            const saved = localStorage.getItem('copingStrategies');
+            if (saved) {
+                strategies = JSON.parse(saved);
+            } else {
+                // サンプルデータ
+                strategies = [
+                    {
+                        id: Date.now(),
+                        name: '深呼吸(4-7-8呼吸法)',
+                        category: 'relaxation',
+                        situation: '不安・緊張',
+                        description: '4秒吸って、7秒止めて、8秒かけて吐く',
+                        usageHistory: [],
+                        rating: 0,
+                        createdAt: new Date().toISOString()
+                    }
+                ];
+                saveData();
+            }
+        }
+
+        // データ保存
+        function saveData() {
+            localStorage.setItem('copingStrategies', JSON.stringify(strategies));
+        }
+
+        // イベントリスナー設定
+        function setupEventListeners() {
+            document.getElementById('addButton').addEventListener('click', showAddForm);
+            document.getElementById('cancelButton').addEventListener('click', hideForm);
+            document.getElementById('copingForm').addEventListener('submit', handleSubmit);
+            document.getElementById('searchInput').addEventListener('input', renderStrategies);
+            document.getElementById('categoryFilter').addEventListener('change', renderStrategies);
+            document.getElementById('situationFilter').addEventListener('change', renderStrategies);
+        }
+
+        // フォーム表示
+        function showAddForm() {
+            document.getElementById('formSection').classList.add('active');
+            document.getElementById('formTitle').textContent = '新しいコーピング方法';
+            document.getElementById('submitButtonText').textContent = '追加';
+            document.getElementById('copingForm').reset();
+            editingId = null;
+            document.getElementById('nameInput').focus();
+        }
+
+        // フォーム非表示
+        function hideForm() {
+            document.getElementById('formSection').classList.remove('active');
+            document.getElementById('copingForm').reset();
+            editingId = null;
+        }
+
+        // フォーム送信
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('nameInput').value.trim(),
+                category: document.getElementById('categoryInput').value,
+                situation: document.getElementById('situationInput').value,
+                description: document.getElementById('descriptionInput').value.trim()
+            };
+
+            if (editingId) {
+                // 編集
+                strategies = strategies.map(s => 
+                    s.id === editingId 
+                        ? { ...s, ...formData, updatedAt: new Date().toISOString() }
+                        : s
+                );
+            } else {
+                // 新規追加
+                strategies.push({
+                    id: Date.now(),
+                    ...formData,
+                    usageHistory: [],
+                    rating: 0,
+                    createdAt: new Date().toISOString()
+                });
+            }
+
+            saveData();
+            renderStrategies();
+            hideForm();
+        }
+
+        // 編集
+        function editStrategy(id) {
+            const strategy = strategies.find(s => s.id === id);
+            if (!strategy) return;
+
+            editingId = id;
+            document.getElementById('formTitle').textContent = 'コーピング方法を編集';
+            document.getElementById('submitButtonText').textContent = '更新';
+            document.getElementById('nameInput').value = strategy.name;
+            document.getElementById('categoryInput').value = strategy.category;
+            document.getElementById('situationInput').value = strategy.situation || '';
+            document.getElementById('descriptionInput').value = strategy.description || '';
+            document.getElementById('formSection').classList.add('active');
+            document.getElementById('nameInput').focus();
+        }
+
+        // 削除
+        function deleteStrategy(id) {
+            if (!confirm('このコーピング方法を削除しますか?')) return;
+            
+            strategies = strategies.filter(s => s.id !== id);
+            saveData();
+            renderStrategies();
+        }
+
+        // 使用記録
+        function recordUsage(id, effectiveness) {
+            strategies = strategies.map(s => {
+                if (s.id === id) {
+                    const newHistory = [
+                        ...s.usageHistory,
+                        { date: new Date().toISOString(), effectiveness }
+                    ];
+                    const avgRating = newHistory.reduce((sum, h) => sum + h.effectiveness, 0) / newHistory.length;
+                    return {
+                        ...s,
+                        usageHistory: newHistory,
+                        rating: Math.round(avgRating * 10) / 10
+                    };
+                }
+                return s;
+            });
+            saveData();
+            renderStrategies();
+        }
+
+        // フィルタリング
+        function getFilteredStrategies() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const situationFilter = document.getElementById('situationFilter').value;
+
+            return strategies.filter(s => {
+                const matchesSearch = s.name.toLowerCase().includes(searchTerm) || 
+                                    (s.description && s.description.toLowerCase().includes(searchTerm));
+                const matchesCategory = categoryFilter === 'all' || s.category === categoryFilter;
+                const matchesSituation = situationFilter === 'all' || s.situation === situationFilter;
+                
+                return matchesSearch && matchesCategory && matchesSituation;
+            });
+        }
+
+        // レンダリング
+        function renderStrategies() {
+            const listContainer = document.getElementById('strategyList');
+            const filtered = getFilteredStrategies();
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="empty-state">
+                        <p>コーピング方法が登録されていません</p>
+                        <p style="font-size: 13px; margin-top: 8px;">「新しいコーピング方法を追加」ボタンから登録してください</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = filtered.map(s => `
+                <div class="strategy-card">
+                    <div class="strategy-header">
+                        <div style="flex: 1;">
+                            <h3 class="strategy-title">${escapeHtml(s.name)}</h3>
+                            <div class="tags">
+                                <span class="tag tag-${s.category}">${categories[s.category]}</span>
+                                ${s.situation ? `<span class="tag tag-situation">🏷️ ${escapeHtml(s.situation)}</span>` : ''}
+                                ${s.usageHistory.length > 0 ? `<span class="tag tag-usage">⏱️ 使用回数: ${s.usageHistory.length}回</span>` : ''}
+                                ${s.rating > 0 ? `<span class="tag tag-rating">⭐ 平均効果: ${s.rating.toFixed(1)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="strategy-actions">
+                            <button class="icon-btn" onclick="editStrategy(${s.id})" title="編集">
+                                ✏️
+                            </button>
+                            <button class="icon-btn delete" onclick="deleteStrategy(${s.id})" title="削除">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                    
+                    ${s.description ? `<div class="strategy-description">${escapeHtml(s.description)}</div>` : ''}
+                    
+                    <div class="rating-section">
+                        <div class="rating-label">この方法を試しましたか? 効果はどうでしたか?</div>
+                        <div class="rating-buttons">
+                            <button class="rating-btn" onclick="recordUsage(${s.id}, 1)">😞<br>効果なし</button>
+                            <button class="rating-btn" onclick="recordUsage(${s.id}, 2)">😐<br>少し</button>
+                            <button class="rating-btn" onclick="recordUsage(${s.id}, 3)">🙂<br>まあまあ</button>
+                            <button class="rating-btn" onclick="recordUsage(${s.id}, 4)">😊<br>効果的</button>
+                            <button class="rating-btn" onclick="recordUsage(${s.id}, 5)">😄<br>とても</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // HTMLエスケープ
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 起動
+        init();
+    </script>
+</body>
+</html>
